@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vocabulary Checker</title>
+
+    <style>
+        *{
+            margin:0;
+            padding:0;
+            box-sizing:border-box;
+            font-family:Arial, sans-serif;
+        }
+
+        body{
+            background:linear-gradient(135deg,#4facfe,#00f2fe);
+            min-height:100vh;
+            display:flex;
+            justify-content:center;
+            align-items:center;
+            padding:20px;
+        }
+
+        .container{
+            background:white;
+            width:100%;
+            max-width:700px;
+            padding:30px;
+            border-radius:20px;
+            box-shadow:0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        h1{
+            text-align:center;
+            margin-bottom:20px;
+            color:#333;
+        }
+
+        .question{
+            background:#eef5ff;
+            padding:20px;
+            border-radius:12px;
+            font-size:20px;
+            font-weight:bold;
+            margin-bottom:20px;
+            color:#222;
+        }
+
+        input{
+            width:100%;
+            padding:15px;
+            border-radius:10px;
+            border:2px solid #ccc;
+            font-size:16px;
+            margin-bottom:20px;
+        }
+
+        button{
+            width:100%;
+            padding:15px;
+            border:none;
+            border-radius:10px;
+            background:#0077ff;
+            color:white;
+            font-size:18px;
+            cursor:pointer;
+            transition:0.3s;
+        }
+
+        button:hover{
+            background:#005ad1;
+        }
+
+        .result{
+            margin-top:20px;
+            padding:20px;
+            border-radius:10px;
+            font-size:18px;
+            display:none;
+        }
+
+        .correct{
+            background:#d4edda;
+            color:#155724;
+        }
+
+        .warning{
+            background:#fff3cd;
+            color:#856404;
+        }
+
+        .wrong{
+            background:#f8d7da;
+            color:#721c24;
+        }
+
+        .score{
+            margin-top:20px;
+            text-align:center;
+            font-size:22px;
+            font-weight:bold;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+    <h1>Vocabulary Checker</h1>
+
+    <div class="question" id="question"></div>
+
+    <input type="text" id="answer" placeholder="Tulis jawaban...">
+
+    <button onclick="checkAnswer()">Periksa Jawaban</button>
+
+    <div class="result" id="result"></div>
+
+    <div class="score">
+        Score: <span id="score">0</span>
+    </div>
+
+</div>
+
+<script>
+
+const questions = [
+    {
+        indo: "Apa bahasa Inggris dari 'apel'?",
+        answer: "apple"
+    },
+    {
+        indo: "Apa bahasa Inggris dari 'sekolah'?",
+        answer: "school"
+    },
+    {
+        indo: "Apa bahasa Inggris dari 'komputer'?",
+        answer: "computer"
+    },
+    {
+        indo: "Apa bahasa Inggris dari 'air'?",
+        answer: "water"
+    },
+    {
+        indo: "Apa bahasa Inggris dari 'buku'?",
+        answer: "book"
+    },
+    {
+        indo: "Apa bahasa Inggris dari 'ikan'?",
+        answer: "fish"
+    }
+];
+
+let currentQuestion = 0;
+let score = 0;
+
+function loadQuestion(){
+    document.getElementById("question").innerText =
+        questions[currentQuestion].indo;
+}
+
+function typoChecker(input, correct){
+
+    let typo = 0;
+
+    for(let i=0; i<Math.min(input.length, correct.length); i++){
+
+        if(input[i] !== correct[i]){
+            typo++;
+        }
+    }
+
+    typo += Math.abs(input.length - correct.length);
+
+    return typo;
+}
+
+function checkAnswer(){
+
+    const input = document
+        .getElementById("answer")
+        .value
+        .toLowerCase()
+        .trim();
+
+    const correct = questions[currentQuestion].answer;
+
+    const resultBox = document.getElementById("result");
+
+    const typo = typoChecker(input, correct);
+
+    resultBox.style.display = "block";
+
+    if(input === correct){
+
+        resultBox.className = "result correct";
+
+        resultBox.innerHTML =
+            "✅ Penulisan benar!";
+
+        score += 10;
+    }
+
+    else if(typo <= 2){
+
+        resultBox.className = "result warning";
+
+        resultBox.innerHTML =
+            "⚠ Ada typo kecil.<br><br>Mungkin maksudmu: <b>" +
+            correct + "</b>";
+    }
+
+    else{
+
+        resultBox.className = "result wrong";
+
+        resultBox.innerHTML =
+            "❌ Jawaban salah.<br><br>Jawaban benar: <b>" +
+            correct + "</b>";
+    }
+
+    document.getElementById("score").innerText = score;
+
+    currentQuestion++;
+
+    if(currentQuestion >= questions.length){
+
+        setTimeout(() => {
+
+            alert("Quiz selesai! Score akhir: " + score);
+
+            currentQuestion = 0;
+            score = 0;
+
+            document.getElementById("score").innerText = score;
+
+            loadQuestion();
+
+            document.getElementById("answer").value = "";
+
+            resultBox.style.display = "none";
+
+        }, 2000);
+
+    } else {
+
+        setTimeout(() => {
+
+            loadQuestion();
+
+            document.getElementById("answer").value = "";
+
+        }, 2000);
+    }
+}
+
+loadQuestion();
+
+</script>
+
+</body>
+</html>
